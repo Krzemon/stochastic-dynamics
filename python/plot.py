@@ -1,4 +1,6 @@
-from chaos.box_counting_verification import plot_box_counting_verification, plot_box_counting_summary
+from systems.systems import plot_all_systems
+from series.box_counting_series5d import plot_all_series5d
 
-plot_box_counting_verification()
-plot_box_counting_summary()
+if __name__ == "__main__":
+    # plot_all_systems()
+    plot_all_series5d()
