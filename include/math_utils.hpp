@@ -1,9 +1,12 @@
 #pragma once
 
-#include <cmath>
 #include <vector>
-#include <random>
+#include <algorithm>
 #include <optional>
+#include <utility>
+#include <cmath>
+#include <random>
+#include <stdexcept>
 
 namespace math_utils 
 {
@@ -36,7 +39,7 @@ namespace math_utils
     double regression(const std::vector<double>& x, const std::vector<double>& y);
     
     /**
-     * @brief Oblicza medianę wektora
+     * @brief Oblicza medianę wektora
      */
     double median(std::vector<double> v);
     
@@ -55,4 +58,9 @@ namespace math_utils
      */
     std::vector<double> uniform(size_t n, double min, double max, std::optional<unsigned int> seed = std::nullopt);
 
+
+    /**
+     * @brief Skalowanie wszystkich kolumn wspólnym zakresem do [0, 1]
+     */
+    std::vector<std::vector<double>> normalize(const std::vector<std::vector<double>>& columns);
 }

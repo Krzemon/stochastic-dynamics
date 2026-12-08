@@ -1,9 +1,10 @@
 #include "math_utils.hpp"
 
-#include <cmath>
 #include <algorithm>
+#include <cmath>
+#include <random>
 #include <stdexcept>
-
+#include <vector>
 
 namespace math_utils 
 {
@@ -105,4 +106,26 @@ namespace math_utils
         return values;
     }
 
+    std::vector<std::vector<double>> normalize(const std::vector<std::vector<double>>& columns)
+    {
+        double global_range = 0.0;
+        for (const auto& column : columns)
+        {
+            double lo = *std::min_element(column.begin(), column.end());
+            double hi = *std::max_element(column.begin(), column.end());
+            global_range = std::max(global_range, hi - lo);
+        }
+        if (global_range < 1e-12)
+            global_range = 1.0;
+
+        std::vector<std::vector<double>> result = columns;
+        for (auto& column : result)
+        {
+            double lo = *std::min_element(column.begin(), column.end());
+            for (double& value : column)
+                value = (value - lo) / global_range;
+        }
+        return result;
+    }
+    
 }

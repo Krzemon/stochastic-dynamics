@@ -1,7 +1,9 @@
 #include "phase_space.hpp"
 #include "math_utils.hpp"
+#include "config.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -234,6 +236,47 @@ namespace phase_space {
         double median_k = math_utils::median(k_values);
 
         std::string subdir = "PQ_DTheta" + std::string(center ? "_center" : "");
+        save_k_vs_c_col(c_values, k_values, out_dir, col, subdir, "_Nc" + std::to_string(NC));
+
+        size_t best = 0;
+        for (size_t i = 1; i < c_values.size(); ++i)
+            if (std::abs(k_values[i] - median_k) < std::abs(k_values[best] - median_k))
+                best = i;
+
+        vec p, q;
+        calc_pq(data, c_values[best], p, q);
+        save_pq_dtheta(data, p, q, c_values[best], k_values[best], median_k, out_dir, col, subdir);
+        std::cout << "  Zapisano do: data/" << out_dir << "/" << subdir << "/\n";
+    }
+
+    void run_pq_dtheta_v2(const vec& phi, const KMethod& k_method, bool center,
+                          const std::string& out_dir, size_t col,
+                          std::optional<std::vector<double>> c_fixed)
+    {
+        vec c_values = c_fixed.has_value()
+            ? vec(c_fixed->begin(), c_fixed->end())
+            : math_utils::uniform(NC, C_MIN, C_MAX);
+        std::sort(c_values.begin(), c_values.end());
+
+        vec data = center ? center_data(phi) : phi;
+
+        vec k_values(c_values.size());
+        size_t n_cut = data.size() / 10;
+
+        #ifdef _OPENMP
+            #pragma omp parallel for schedule(dynamic)
+        #endif
+        for (int i = 0; i < static_cast<int>(c_values.size()); ++i)
+        {
+            vec p, q;
+            calc_pq(data, c_values[i], p, q);
+            vec d_values = calc_Dn(data, p, q, c_values[i], n_cut);
+            vec n_values = math_utils::arange<double>(1, n_cut + 1, 1);
+            k_values[i] = k_method(n_values, d_values);
+        }
+        double median_k = math_utils::median(k_values);
+
+        std::string subdir = "plus_minus" + std::string(center ? "_center" : "");
         save_k_vs_c_col(c_values, k_values, out_dir, col, subdir, "_Nc" + std::to_string(NC));
 
         size_t best = 0;

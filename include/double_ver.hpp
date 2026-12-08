@@ -69,4 +69,4 @@ namespace double_ver
      */
     void run_calculation(int argc, char* argv[]);
 
-} 
+}

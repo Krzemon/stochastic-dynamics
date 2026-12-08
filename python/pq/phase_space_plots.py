@@ -5,6 +5,7 @@ from config.style import COLORS, plt, save_me
 
 CASES = ["4750", "6000", "7500", "8390"]
 N_COLS = 5
+# DATA_DIR = "data/C100_CENTER_FILE"
 DATA_DIR = "data"
 UNIT = "rad" # "rad" lub "deg"
 

@@ -1,0 +1,4 @@
+from chaos.box_counting_verification import plot_box_counting_verification, plot_box_counting_summary
+
+plot_box_counting_verification()
+plot_box_counting_summary()

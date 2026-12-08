@@ -2,10 +2,11 @@
 
 #include "config.hpp"
 
-#include <cmath>
+#include <vector>
 #include <functional>
 #include <optional>
-#include <vector>
+#include <utility>
+#include <cmath>
 
 constexpr double C_MIN = M_PI / 5.0;
 constexpr double C_MAX = 4.0*M_PI / 5.0;
@@ -142,6 +143,18 @@ namespace phase_space {
      * @brief Oblicza K, zapisuje phase_space_K_col, pq i angle_distance dla jednej kolumny
      */
     void run_pq_dtheta(
+        const vec& phi,
+        const KMethod& k_method,
+        bool center = false,
+        const std::string& out_dir = "",
+        size_t col = 0,
+        std::optional<std::vector<double>> c_fixed = std::nullopt
+    );
+
+    /**
+     * @brief Jak run_pq_dtheta ale używa calc_pq_v2 (wersja z opóźnieniem)
+     */
+    void run_pq_dtheta_v2(
         const vec& phi,
         const KMethod& k_method,
         bool center = false,

@@ -1,3 +1,4 @@
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 # import matplotlib.gridspec as gridspec
@@ -92,28 +93,24 @@ def test_style():
     plt.savefig('wykres.png', dpi=300)
     plt.close()
     
+#################################################################
+DATA_DIR = Path("data")
+PLOTS_DIR = Path("plots")
+# DATA_DIR.mkdir(parents=True, exist_ok=True)
+# PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
-def save_me(filename, fig=None):
-    pathname = "plots/" + filename
+def save_me(filename, fig=None, subdirs=""):
+    """Zapis wykresu do katalogu PLOTS_DIR/subdirs/filename."""
+    path = PLOTS_DIR / subdirs / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+
     if fig is None:
         fig = plt.gcf()
+
     fig.tight_layout()
-    fig.savefig(pathname)
+    fig.savefig(path)
     plt.close(fig)
-    print(f"Zapisano: {pathname}")
-
-
-def test_binary_import():
-
-    # out.meta - metadane pliku
-    with open("out.meta") as f:
-        rows = int(f.readline().split("=")[1])
-        cols = int(f.readline().split("=")[1])
-        names = f.readline().split()
-        
-    # out.bin  - dane zapisane binarnie
-    data = np.fromfile("out.bin", dtype=np.float64)
-    data = data.reshape(rows, cols)
+    print(f"Zapisano: {path}")
 
 
 def main():
