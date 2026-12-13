@@ -20,7 +20,7 @@ const fs::path project_root = PROJECT_ROOT_DIR;
 const std::string data_dir_name = "data";
 const std::string plots_dir_name = "plots";
 
-const fs::path data_in_dir = project_root / "0=local" / "data_in";
+const fs::path data_in_dir = project_root / data_dir_name / "input";
 
 /**
  * @brief Tworzy główne katalogi data/ i plots/
@@ -197,4 +197,66 @@ read_text_columns_stream(const std::string& filename, size_t skip_rows = 0)
     }
 
     return cols;
+}
+
+/**
+ * @brief Tworzy nowy plik z pominięciem określonej liczby wierszy
+ * @param filename Ścieżka do pliku wejściowego
+ * @param skip_rows Liczba wierszy do pominięcia na początku pliku
+ * @return Ścieżka do nowego pliku z pominiętymi wierszami
+ */
+inline fs::path skip_rows_to_file(const std::string& filename, size_t skip_rows)
+{
+    const fs::path in_path = data_in_dir / filename;
+
+    // stem() to nazwa bez rozszerzenia
+    const fs::path out_path = in_path.parent_path() /
+        (in_path.stem().string() + "_skip" + std::to_string(skip_rows) + ".dat");
+
+    std::ifstream in(in_path);
+    if (!in) {
+        std::cerr << "Nie można otworzyć: " << in_path << "\n";
+        return {};
+    }
+
+    std::ofstream out(out_path);
+    if (!out) {
+        std::cerr << "Nie można zapisać: " << out_path << "\n";
+        return {};
+    }
+
+    std::string line;
+    size_t row = 0;
+    while (std::getline(in, line)) {
+        if (row++ < skip_rows)
+            continue;
+        out << line << '\n';
+    }
+
+    if (row <= skip_rows) {
+        std::cerr << "Plik ma tylko " << row << " wierszy, nie można pominąć " << skip_rows << "\n";
+        return {};
+    }
+    
+    return out_path;
+}
+
+/**
+ * @brief Wyciąga parametr z nazwy pliku, np. "_od_0_4.75000_skip100151" -> "4.75000"
+ * @param filename Nazwa pliku
+ * @return Parametr jako string, lub pusty string jeśli nie znaleziono
+ */
+inline std::string extract_param(const std::string& filename)
+{
+    const std::string stem = fs::path(filename).stem().string(); // bez ".dat"
+    const std::string begin_tag = "_od_0_";
+    const std::string end_tag   = "_skip";
+
+    const size_t b = stem.find(begin_tag);
+    const size_t e = stem.find(end_tag);
+    if (b == std::string::npos || e == std::string::npos || e <= b + begin_tag.size())
+        return "";
+
+    const size_t start = b + begin_tag.size();
+    return stem.substr(start, e - start);
 }

@@ -1,4 +1,4 @@
-#include "phase_space.hpp"
+#include "k_pq.hpp"
 #include "math_utils.hpp"
 #include "config.hpp"
 
@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace phase_space {
+namespace k_pq {
 
     vec center_data(const vec& data)
     {

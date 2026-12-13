@@ -47,6 +47,13 @@ def plot_all_series5d():
         ("series5d_7500.dat", (0.01, 0.5)),
         ("series5d_8390.dat", (0.01, 0.5)),
     ]
+
+    # cases = [
+    #     ("series5d_4750.dat", (0.0001, 0.01)),
+    #     ("series5d_6000.dat", (0.0001, 0.01)),
+    #     ("series5d_7500.dat", (0.0001, 0.01)),
+    #     ("series5d_8390.dat", (0.0001, 0.01)),
+    # ]
     
     for filename, fit_range in cases:
         filepath = data_dir / filename

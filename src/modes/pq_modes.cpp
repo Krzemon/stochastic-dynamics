@@ -5,7 +5,7 @@
 
 #include "config.hpp"
 #include "math_utils.hpp"
-#include "phase_space.hpp"
+#include "k_pq.hpp"
 
 namespace pq_modes
 {
