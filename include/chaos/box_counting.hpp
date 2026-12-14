@@ -5,21 +5,24 @@
 
 namespace box_counting
 {
+
     /**
-     * @brief Skalowanie wszystkich kolumn wspólnym zakresem do [0, 1] (zachowuje proporcje geometryczne)
-     * @note  Zbiór jednopunktowy (zakres 0) jest tylko przesuwany do zera
+     * @brief Zwraca wektor epsilons do obliczeń N(eps)
+     * @note  columns[j][i] = j-ta współrzędna i-tego punktu
      */
-    std::vector<std::vector<double>> normalize(const std::vector<std::vector<double>>& columns);
+    // std::vector<double> make_epsilons(
+    //     const std::vector<std::vector<double>>& data,
+    //     size_t n_scales = 30,
+    //     double eps_max = 0.5,
+    //     double min_step_factor = 10.0);
 
     /**
      * @brief Zwraca liczbe niepustych pudełek N(eps) dla każdego epsilons[i]
-     * @note  columns[j][i] = j-ta współrzędna i-tego punktu
      */
-    std::vector<size_t> count_boxes(const std::vector<std::vector<double>>& columns, const std::vector<double>& epsilons);
+    std::vector<size_t> count_boxes(
+        const std::vector<std::vector<double>>& data,
+        const std::vector<double>& epsilons);
 
-    /**
-     * @brief Zwraca indeksy niepustych pudełek dla jednego epsilon (do wizualizacji)
-     * @note  indeksy dotyczą danych znormalizowanych przez normalize()
-     */
-    std::vector<std::vector<long long>> occupied_boxes(const std::vector<std::vector<double>>& columns, double epsilon);
+
+
 }

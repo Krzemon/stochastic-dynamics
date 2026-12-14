@@ -58,6 +58,6 @@ namespace math_utils
         std::optional<unsigned int> seed = std::nullopt);
 
     /// @brief Skalowanie wszystkich kolumn wspólnym zakresem do [0, 1]
-    std::vector<std::vector<double>> normalize(
+    std::vector<std::vector<double>> normalize_common_range(
         const std::vector<std::vector<double>>& columns);
 }

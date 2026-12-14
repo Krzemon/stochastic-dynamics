@@ -1,69 +1,52 @@
-from pathlib import Path
 import numpy as np
 from config.style import COLORS, plt, save_me, DATA_DIR
 
+
 CASES = {
-    "series5d_4750": ("punkt stały", 0.0),
-    "series5d_6000": ("quasiperiodyczne", 1.5),
-    "series5d_7500": ("periodyczne", 1.0),
-    "series5d_8390": ("chaos", 2.05),
+    4750: (0.01, 1/3),
+    6000: (0.05, 1/3),
+    7500: (0.01, 1/3),
+    8390: (0.05, 1/3),
 }
 
+LENGTHS = [100, 1000, 10000, 50000, 150000]
+# LENGTHS = [100]
 
-def plot_box_counting(data: np.ndarray, name: str, fit_range=(0.01, 0.5)):
-    fit_min, fit_max = fit_range
+
+def plot_box_counting(data, param, n, fit_range):
     eps, N = data[:, 0], data[:, 1]
+    fit_min, fit_max = fit_range
+
+    x = 1 / eps
     mask = (eps >= fit_min) & (eps <= fit_max)
-
-    if np.count_nonzero(mask) < 2:
-        return None
-
-    D, b = np.polyfit(np.log(1 / eps[mask]), np.log(N[mask]), 1)
+    D, b = np.polyfit(np.log(x[mask]), np.log(N[mask]), 1)
 
     fig, ax = plt.subplots()
-    ax.loglog(1 / eps, N, "o", color=COLORS[0], label="dane")
-
-    x_fit = 1 / eps[mask]
-    ax.loglog(x_fit, np.exp(b) * x_fit ** D, "-", color=COLORS[3], label=rf"$D = {D:.3f}$")
-
+    ax.loglog(x, N, "o", color=COLORS[0], label="dane")
+    x_fit = np.geomspace(x.min(), x.max(), 200)
+    ax.loglog(x_fit, np.exp(b) * x_fit**D, "-", color=COLORS[3], label=rf"$D = {D:.3f}$")
+    ax.axvline(1 / fit_max, color=COLORS[1], linestyle="--", label="zakres regresji")
+    ax.axvline(1 / fit_min, color=COLORS[1], linestyle="--")
     ax.set_xlabel(r"$1/\varepsilon$")
     ax.set_ylabel(r"$N(\varepsilon)$")
-    ax.set_title(name.replace("_", " "))
-    ax.legend()
-    ax.grid(True, which="both", alpha=0.3)
-
-    save_me(f"{name}_box_counting.png", fig, subdirs="box_counting_series5d")
+    ax.set_title(f"<{param}> ostatnie {n} punktów")
+    ax.legend(loc="lower right", frameon=True, framealpha=0.8, bbox_to_anchor=(1.0, 0.05))
+    ax.grid(True, which="both", alpha=0.2)
+    save_me(f"{param}_last_{n}.png", fig, subdirs="box_counting")
 
     return D
 
 
 def plot_all_series5d():
-    data_dir = DATA_DIR / "box_counting_verification"
-    
-    print("\nSeries 5D:")
-    cases = [
-        ("series5d_4750.dat", (0.01, 0.5)),
-        ("series5d_6000.dat", (0.01, 0.5)),
-        ("series5d_7500.dat", (0.01, 0.5)),
-        ("series5d_8390.dat", (0.01, 0.5)),
-    ]
+    data_dir = DATA_DIR / "box_counting"
 
-    # cases = [
-    #     ("series5d_4750.dat", (0.0001, 0.01)),
-    #     ("series5d_6000.dat", (0.0001, 0.01)),
-    #     ("series5d_7500.dat", (0.0001, 0.01)),
-    #     ("series5d_8390.dat", (0.0001, 0.01)),
-    # ]
-    
-    for filename, fit_range in cases:
-        filepath = data_dir / filename
-        if filepath.exists():
-            data = np.loadtxt(filepath, skiprows=1)
-            name = filename.replace(".dat", "")
-            D = plot_box_counting(data, name, fit_range)
-            case_name, D_th = CASES.get(name, ("", None))
-            if D is not None and D_th is not None:
-                print(f"  {name:20s} {case_name:20s} D_teoria={D_th:.3f}  D_obliczenie={D:.4f}")
+    for param, fit_range in CASES.items():
+        for n in LENGTHS:
+            filepath = data_dir / f"series5d_{param / 1000:.5f}_{n}.dat"
+            data = np.loadtxt(filepath, ndmin=2)
+            D = plot_box_counting(data, param, n, fit_range)
+            if D is not None:
+                print(f"  n={n:6d}  D={D:.4f}")
 
 
 if __name__ == "__main__":

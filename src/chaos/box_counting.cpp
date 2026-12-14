@@ -7,77 +7,62 @@
 
 namespace box_counting
 {
-    std::vector<std::vector<double>> normalize(const std::vector<std::vector<double>>& columns)
+    namespace
     {
-        std::vector<std::vector<double>> result = columns;
-        for (auto& column : result)
+        using Boxes = std::vector<std::vector<long long>>;
+
+        void validate(const std::vector<std::vector<double>>& data)
         {
-            double lo = *std::min_element(column.begin(), column.end());
-            double hi = *std::max_element(column.begin(), column.end());
-            double range = hi - lo;
-            if (range < 1e-12)
-                range = 1.0;
-            for (double& value : column)
-                value = (value - lo) / range;
+            if (data.empty() || data[0].empty())
+                throw std::invalid_argument("Brak danych.");
+
+            for (const auto& col : data)
+                if (col.size() != data[0].size())
+                    throw std::invalid_argument("Nierówne długości kolumn.");
         }
-        return result;
+
+        Boxes box_indices(const std::vector<std::vector<double>>& data,
+                          double epsilon)
+        {
+            if (epsilon <= 0.0)
+                throw std::invalid_argument("Epsilon musi być dodatnie.");
+
+            const size_t d = data.size();
+            const size_t n = data[0].size();
+
+            Boxes boxes(n, std::vector<long long>(d));
+
+            for (size_t i = 0; i < n; ++i)
+                for (size_t j = 0; j < d; ++j)
+                    boxes[i][j] = static_cast<long long>(
+                        std::floor(data[j][i] / epsilon));
+
+            return boxes;
+        }
+
+        void keep_unique(Boxes& boxes)
+        {
+            std::sort(boxes.begin(), boxes.end());
+            boxes.erase(std::unique(boxes.begin(), boxes.end()), boxes.end());
+        }
     }
 
-    std::vector<size_t> count_boxes(const std::vector<std::vector<double>>& columns, const std::vector<double>& epsilons)
+    std::vector<size_t> count_boxes(
+        const std::vector<std::vector<double>>& data,
+        const std::vector<double>& epsilons)
     {
-        if (columns.empty() || columns[0].empty())
-            throw std::invalid_argument("Brak danych.");
-
-        size_t d = columns.size();
-        size_t n = columns[0].size();
-        for (const auto& column : columns)
-            if (column.size() != n)
-                throw std::invalid_argument("Kolumny muszą mieć tę samą długość.");
-
-        std::vector<std::vector<double>> data = normalize(columns);
-
-        
-
+        validate(data);
 
         std::vector<size_t> counts;
+        counts.reserve(epsilons.size());
+
         for (double epsilon : epsilons)
         {
-            if (epsilon <= .0)
-                throw std::invalid_argument("epsilon musi być dodatnie.");
-
-            std::vector<std::vector<long long>> boxes(n, std::vector<long long>(d));
-            for (size_t i=0; i<n; ++i)
-                for (size_t j=0; j<d; ++j)
-                    boxes[i][j] = static_cast<long long>(std::floor(data[j][i] / epsilon));
-
-            std::sort(boxes.begin(), boxes.end());
-            counts.push_back(std::unique(boxes.begin(), boxes.end()) - boxes.begin());
+            Boxes boxes = box_indices(data, epsilon);
+            keep_unique(boxes);
+            counts.push_back(boxes.size());
         }
+
         return counts;
-    }
-
-    std::vector<std::vector<long long>> occupied_boxes(const std::vector<std::vector<double>>& columns, double epsilon)
-    {
-        if (columns.empty() || columns[0].empty())
-            throw std::invalid_argument("Brak danych.");
-        if (epsilon <= .0)
-            throw std::invalid_argument("epsilon musi być dodatnie.");
-
-        size_t d = columns.size();
-        size_t n = columns[0].size();
-        for (const auto& column : columns)
-            if (column.size() != n)
-                throw std::invalid_argument("Kolumny muszą mieć tę samą długość.");
-
-        std::vector<std::vector<double>> data = normalize(columns);
-
-        std::vector<std::vector<long long>> boxes(n, std::vector<long long>(d));
-        for (size_t i=0; i<n; ++i)
-            for (size_t j=0; j<d; ++j)
-                boxes[i][j] = static_cast<long long>(std::floor(data[j][i] / epsilon));
-
-        std::sort(boxes.begin(), boxes.end());
-        boxes.erase(std::unique(boxes.begin(), boxes.end()), boxes.end());
-        return boxes;
     }
 }

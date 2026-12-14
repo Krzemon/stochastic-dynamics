@@ -106,7 +106,7 @@ namespace math_utils
         return values;
     }
 
-    std::vector<std::vector<double>> normalize(const std::vector<std::vector<double>>& columns)
+    std::vector<std::vector<double>> normalize_common_range(const std::vector<std::vector<double>>& columns)
     {
         double global_range = 0.0;
         for (const auto& column : columns)

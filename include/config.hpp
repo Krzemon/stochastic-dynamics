@@ -94,7 +94,7 @@ read_text_columns(const std::string& filename, size_t skip_rows = 0)
     if (!f.read(buffer.data(), size))
         throw std::runtime_error("Błąd odczytu pliku: " + filename);
     f.close();
-    std::cout << "Dane poprawnie wczytane do pamięci, plik został zamknięty.\n";
+    // std::cout << "Dane poprawnie wczytane do pamięci, plik został zamknięty.\n";
 
     // wyliczamy rozmiar do rezerwacji
     const size_t total_rows = std::count(buffer.begin(), buffer.end(), '\n') + 1;
@@ -255,6 +255,7 @@ inline std::string extract_param(const std::string& filename)
     const size_t b = stem.find(begin_tag);
     const size_t e = stem.find(end_tag);
     if (b == std::string::npos || e == std::string::npos || e <= b + begin_tag.size())
+        // std::cout << "Nie znaleziono wzorca dla: " << filename << "\n";
         return "";
 
     const size_t start = b + begin_tag.size();
